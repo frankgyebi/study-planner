@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Plan subjects, assignments, study sessions and weekly timetables." />
+  <meta name="color-scheme" content="light" />
+  <title>Studybook — Study Planner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text y='72' x='50' text-anchor='middle' font-size='60' font-family='Georgia,serif' font-weight='bold' fill='white'>S</text></svg>" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- ============================= AUTH ============================= -->
+  <section id="auth-view" class="auth" hidden>
+    <div class="auth__card">
+      <div class="brand" style="margin-bottom:1.2rem">
+        <div class="brand__mark" aria-hidden="true">S</div>
+        <div>
+          <div class="brand__name">Studybook</div>
+          <p class="hint" style="margin:0">Plan the term, not just the day</p>
+        </div>
+      </div>
+      <h1 id="auth-heading" style="font-size:1.15rem">Sign in</h1>
+      <p class="hint" id="auth-sub" style="margin:.25rem 0 1.2rem">Your planner is private to your account.</p>
+
+      <div id="auth-error" class="banner" role="alert" hidden></div>
+
+      <form id="auth-form" novalidate>
+        <div class="field" id="name-field" hidden>
+          <label for="auth-name">Full name</label>
+          <input class="input" id="auth-name" name="name" autocomplete="name" />
+          <p class="field__error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input class="input" id="auth-email" name="email" type="email" autocomplete="email" required />
+          <p class="field__error" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input class="input" id="auth-password" name="password" type="password" autocomplete="current-password" required />
+          <p class="field__error" data-error-for="password"></p>
+        </div>
+        <div class="field" id="institution-field" hidden>
+          <label for="auth-institution">School / university <span class="hint">(optional)</span></label>
+          <input class="input" id="auth-institution" name="institution" />
+        </div>
+        <button class="btn btn--primary btn--block" id="auth-submit" type="submit">Sign in</button>
+      </form>
+
+      <p class="auth__switch">
+        <span id="auth-switch-text">New here?</span>
+        <button type="button" id="auth-switch">Create an account</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== APP ============================== -->
+  <div id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__mark" aria-hidden="true">S</div>
+        <span class="brand__name hide-sm">Studybook</span>
+      </div>
+      <div class="topbar__spacer"></div>
+      <button class="btn btn--ghost btn--sm" id="reminder-bell" aria-label="Reminders">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9Z"/><path d="M10.5 18.5a1.8 1.8 0 0 0 3 0"/>
+        </svg>
+        <span id="reminder-count" class="pill pill--high" hidden>0</span>
+      </button>
+      <button class="btn btn--primary" id="quick-log">+ <span class="hide-sm">Log study</span></button>
+      <button class="btn btn--ghost btn--sm" id="logout">Sign out</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="today" aria-selected="true">Today</button>
+      <button class="tab" role="tab" data-view="tasks" aria-selected="false">Tasks &amp; deadlines</button>
+      <button class="tab" role="tab" data-view="timetable" aria-selected="false">Timetable</button>
+      <button class="tab" role="tab" data-view="subjects" aria-selected="false">Subjects</button>
+      <button class="tab" role="tab" data-view="progress" aria-selected="false">Progress</button>
+    </nav>
+
+    <main class="main">
+      <div id="global-error" class="banner" role="alert" hidden style="margin-bottom:1rem"></div>
+
+      <!-- TODAY -->
+      <section class="view" id="view-today" role="tabpanel">
+        <article class="card hero">
+          <div>
+            <h1 class="hero__date" id="today-date">—</h1>
+            <p class="hero__sub" id="today-sub">Loading your day…</p>
+          </div>
+          <div class="hero__spacer"></div>
+          <div class="ring" id="goal-ring"></div>
+          <div style="display:grid;gap:.4rem">
+            <button class="btn btn--sm" id="edit-goal">Set today's goal</button>
+            <span class="hint" id="goal-note"></span>
+          </div>
+        </article>
+
+        <div class="metrics" id="today-metrics"></div>
+
+        <div class="cols cols--sidebar">
+          <div style="display:grid;gap:1.1rem">
+            <article class="card">
+              <div class="card__head">
+                <h2 class="card__title">Due soon</h2>
+                <button class="btn btn--sm" id="add-task-today">+ Add task</button>
+              </div>
+              <div class="card__body" id="due-soon" aria-live="polite"></div>
+            </article>
+
+            <article class="card">
+              <div class="card__head"><h2 class="card__title">Recent study log</h2></div>
+              <div class="card__body" id="recent-lessons" aria-live="polite"></div>
+            </article>
+          </div>
+
+          <div style="display:grid;gap:1.1rem">
+            <article class="card">
+              <div class="card__head"><h2 class="card__title">Today's timetable</h2></div>
+              <div class="card__body" id="today-slots" aria-live="polite"></div>
+            </article>
+            <article class="card">
+              <div class="card__head">
+                <h2 class="card__title">Reminders</h2>
+                <button class="btn btn--sm" id="add-reminder">+ New</button>
+              </div>
+              <div class="card__body" id="reminder-list" aria-live="polite"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="view" id="view-tasks" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Tasks &amp; assignment deadlines</h2>
+            <button class="btn btn--primary btn--sm" id="add-task">+ New task</button>
+          </div>
+          <div class="card__body" style="border-bottom:1px solid var(--rule)">
+            <form id="task-filters" class="row-3" role="search">
+              <div class="field">
+                <label for="tf-q">Search</label>
+                <input class="input" id="tf-q" name="q" type="search" placeholder="Title or details…" />
+              </div>
+              <div class="field">
+                <label for="tf-status">Status</label>
+                <select class="select" id="tf-status" name="status">
+                  <option value="">All</option><option value="todo">To do</option>
+                  <option value="doing">In progress</option><option value="done">Done</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tf-subject">Subject</label>
+                <select class="select" id="tf-subject" name="subject"><option value="">All</option></select>
+              </div>
+              <div class="field">
+                <label for="tf-kind">Type</label>
+                <select class="select" id="tf-kind" name="kind">
+                  <option value="">All</option><option value="task">Task</option><option value="assignment">Assignment</option>
+                  <option value="revision">Revision</option><option value="exam">Exam</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tf-due">Deadline</label>
+                <select class="select" id="tf-due" name="due">
+                  <option value="">Any time</option><option value="overdue">Overdue</option>
+                  <option value="today">Due today</option><option value="week">This week</option><option value="upcoming">Upcoming</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tf-sort">Sort</label>
+                <select class="select" id="tf-sort" name="sort">
+                  <option value="dueDate">Deadline</option><option value="priority">Priority</option>
+                  <option value="-createdAt">Newest first</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="card__body" id="task-list" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <!-- TIMETABLE -->
+      <section class="view" id="view-timetable" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Weekly study timetable</h2>
+            <button class="btn btn--primary btn--sm" id="add-slot">+ Add block</button>
+          </div>
+          <div class="card__body timetable" id="timetable" aria-live="polite"></div>
+        </article>
+        <p class="hint">Tip: click an empty cell to create a block at that time, or a block to edit it. Overlapping blocks are rejected by the server.</p>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section class="view" id="view-subjects" role="tabpanel" hidden>
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Subjects</h2>
+            <button class="btn btn--primary btn--sm" id="add-subject">+ New subject</button>
+          </div>
+          <div class="card__body" id="subject-list" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <!-- PROGRESS -->
+      <section class="view" id="view-progress" role="tabpanel" hidden>
+        <div class="metrics" id="progress-metrics"></div>
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Study minutes per day</h2>
+            <select class="select" id="progress-weeks" style="width:auto">
+              <option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="2">Last 2 weeks</option>
+            </select>
+          </div>
+          <div class="card__body" id="progress-chart" aria-live="polite"></div>
+        </article>
+        <div class="cols cols--2">
+          <article class="card">
+            <div class="card__head"><h2 class="card__title">This week by subject</h2></div>
+            <div class="card__body" id="subject-progress" aria-live="polite"></div>
+          </article>
+          <article class="card">
+            <div class="card__head"><h2 class="card__title">Completed lessons</h2></div>
+            <div class="card__body" id="lesson-history" aria-live="polite"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================ DIALOGS ============================ -->
+  <dialog class="modal" id="task-dialog" aria-labelledby="task-dialog-title">
+    <form id="task-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="task-dialog-title" style="font-size:1.05rem">New task</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="t-title">Title</label>
+          <input class="input" id="t-title" name="title" required maxlength="140" placeholder="e.g. Chapter 4 problem set" />
+          <p class="field__error" data-error-for="title"></p>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="t-subject">Subject</label>
+            <select class="select" id="t-subject" name="subject"><option value="">No subject</option></select>
+          </div>
+          <div class="field">
+            <label for="t-kind">Type</label>
+            <select class="select" id="t-kind" name="kind">
+              <option value="task">Task</option><option value="assignment">Assignment</option>
+              <option value="revision">Revision</option><option value="exam">Exam</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="t-due">Deadline</label>
+            <input class="input" id="t-due" name="dueDate" type="datetime-local" />
+            <p class="field__error" data-error-for="dueDate"></p>
+          </div>
+          <div class="field">
+            <label for="t-priority">Priority</label>
+            <select class="select" id="t-priority" name="priority">
+              <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="t-minutes">Estimate (min)</label>
+            <input class="input num" id="t-minutes" name="estimatedMinutes" type="number" min="0" step="5" value="60" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="t-details">Details <span class="hint">(optional)</span></label>
+          <textarea class="textarea" id="t-details" name="details" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="task-save">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="subject-dialog" aria-labelledby="subject-dialog-title">
+    <form id="subject-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="subject-dialog-title" style="font-size:1.05rem">New subject</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="s-name">Subject name</label>
+          <input class="input" id="s-name" name="name" required maxlength="60" placeholder="e.g. Organic Chemistry" />
+          <p class="field__error" data-error-for="name"></p>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="s-code">Course code <span class="hint">(optional)</span></label>
+            <input class="input" id="s-code" name="code" maxlength="16" placeholder="CHEM201" />
+          </div>
+          <div class="field">
+            <label for="s-teacher">Lecturer <span class="hint">(optional)</span></label>
+            <input class="input" id="s-teacher" name="teacher" maxlength="80" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="s-target">Weekly study target (minutes)</label>
+          <input class="input num" id="s-target" name="weeklyTargetMinutes" type="number" min="0" step="30" value="180" />
+        </div>
+        <div class="field">
+          <span class="label">Colour</span>
+          <div class="colour-picker" id="colour-picker"></div>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="subject-save">Save subject</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="slot-dialog" aria-labelledby="slot-dialog-title">
+    <form id="slot-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="slot-dialog-title" style="font-size:1.05rem">Add timetable block</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="sl-subject">Subject</label>
+          <select class="select" id="sl-subject" name="subject" required></select>
+          <p class="field__error" data-error-for="subject"></p>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="sl-day">Day</label>
+            <select class="select" id="sl-day" name="day">
+              <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+              <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sl-start">Start</label>
+            <input class="input" id="sl-start" name="start" type="time" required value="09:00" />
+            <p class="field__error" data-error-for="start"></p>
+          </div>
+          <div class="field">
+            <label for="sl-end">End</label>
+            <input class="input" id="sl-end" name="end" type="time" required value="10:00" />
+            <p class="field__error" data-error-for="end"></p>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="sl-kind">Kind</label>
+            <select class="select" id="sl-kind" name="kind">
+              <option value="study">Study</option><option value="class">Class</option>
+              <option value="lab">Lab</option><option value="tutorial">Tutorial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sl-location">Location <span class="hint">(optional)</span></label>
+            <input class="input" id="sl-location" name="location" maxlength="80" />
+          </div>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--danger" type="button" id="slot-delete" hidden>Delete</button>
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="slot-save">Save block</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="lesson-dialog" aria-labelledby="lesson-dialog-title">
+    <form id="lesson-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="lesson-dialog-title" style="font-size:1.05rem">Log a completed lesson</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="l-subject">Subject</label>
+          <select class="select" id="l-subject" name="subject" required></select>
+          <p class="field__error" data-error-for="subject"></p>
+        </div>
+        <div class="field">
+          <label for="l-topic">Topic covered</label>
+          <input class="input" id="l-topic" name="topic" required maxlength="140" placeholder="e.g. Alkene reactions" />
+          <p class="field__error" data-error-for="topic"></p>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="l-minutes">Minutes</label>
+            <input class="input num" id="l-minutes" name="minutes" type="number" min="1" max="1440" value="45" required />
+            <p class="field__error" data-error-for="minutes"></p>
+          </div>
+          <div class="field">
+            <label for="l-date">Date</label>
+            <input class="input" id="l-date" name="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="l-confidence">Confidence 1–5</label>
+            <input class="input num" id="l-confidence" name="confidence" type="number" min="1" max="5" value="3" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="l-notes">Notes <span class="hint">(optional)</span></label>
+          <textarea class="textarea" id="l-notes" name="notes" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="lesson-save">Save lesson</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="goal-dialog" aria-labelledby="goal-dialog-title">
+    <form id="goal-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="goal-dialog-title" style="font-size:1.05rem">Daily study goal</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="g-minutes">Target minutes for today</label>
+          <input class="input num" id="g-minutes" name="targetMinutes" type="number" min="5" max="1440" step="5" value="120" required />
+          <p class="field__error" data-error-for="targetMinutes"></p>
+        </div>
+        <div class="field">
+          <label for="g-note">Focus for the day <span class="hint">(optional)</span></label>
+          <input class="input" id="g-note" name="note" maxlength="140" placeholder="e.g. Finish past papers" />
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="goal-save">Save goal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="reminder-dialog" aria-labelledby="reminder-dialog-title">
+    <form id="reminder-form" method="dialog" novalidate>
+      <div class="modal__head">
+        <h2 id="reminder-dialog-title" style="font-size:1.05rem">New reminder</h2>
+        <button class="btn btn--ghost btn--sm" type="button" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label for="r-message">Remind me to…</label>
+          <input class="input" id="r-message" name="message" required maxlength="160" placeholder="Submit the lab report" />
+          <p class="field__error" data-error-for="message"></p>
+        </div>
+        <div class="field">
+          <label for="r-time">When</label>
+          <input class="input" id="r-time" name="remindAt" type="datetime-local" required />
+          <p class="field__error" data-error-for="remindAt"></p>
+        </div>
+        <p class="hint">The planner checks every 60 seconds while open and shows a notification when a reminder is due.</p>
+      </div>
+      <div class="modal__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="reminder-save">Save reminder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
