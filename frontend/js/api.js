@@ -1,4 +1,6 @@
 /** Study Planner API client. The session is an httpOnly cookie — nothing is kept in JS. */
+import { guestApi, isGuestSession, startGuestSession } from './guest.js';
+
 const BASE = '/api';
 
 export class ApiError extends Error {
@@ -28,39 +30,40 @@ async function request(path, { method = 'GET', body, query } = {}) {
 }
 
 export const api = {
-  register: (d) => request('/auth/register', { method: 'POST', body: d }),
-  login: (d) => request('/auth/login', { method: 'POST', body: d }),
-  logout: () => request('/auth/logout', { method: 'POST' }),
-  me: () => request('/auth/me'),
+  enterGuest: startGuestSession,
+  register: (d) => isGuestSession() ? guestApi.register(d) : request('/auth/register', { method: 'POST', body: d }),
+  login: (d) => isGuestSession() ? guestApi.login(d) : request('/auth/login', { method: 'POST', body: d }),
+  logout: () => isGuestSession() ? guestApi.logout() : request('/auth/logout', { method: 'POST' }),
+  me: () => isGuestSession() ? guestApi.me() : request('/auth/me'),
 
-  subjects: () => request('/subjects'),
-  createSubject: (d) => request('/subjects', { method: 'POST', body: d }),
-  updateSubject: (id, d) => request(`/subjects/${id}`, { method: 'PATCH', body: d }),
-  deleteSubject: (id) => request(`/subjects/${id}`, { method: 'DELETE' }),
+  subjects: () => isGuestSession() ? guestApi.subjects() : request('/subjects'),
+  createSubject: (d) => isGuestSession() ? guestApi.createSubject(d) : request('/subjects', { method: 'POST', body: d }),
+  updateSubject: (id, d) => isGuestSession() ? guestApi.updateSubject(id, d) : request(`/subjects/${id}`, { method: 'PATCH', body: d }),
+  deleteSubject: (id) => isGuestSession() ? guestApi.deleteSubject(id) : request(`/subjects/${id}`, { method: 'DELETE' }),
 
-  tasks: (q) => request('/tasks', { query: q }),
-  createTask: (d) => request('/tasks', { method: 'POST', body: d }),
-  updateTask: (id, d) => request(`/tasks/${id}`, { method: 'PATCH', body: d }),
-  cycleTask: (id) => request(`/tasks/${id}/cycle`, { method: 'POST' }),
-  deleteTask: (id) => request(`/tasks/${id}`, { method: 'DELETE' }),
+  tasks: (q) => isGuestSession() ? guestApi.tasks(q) : request('/tasks', { query: q }),
+  createTask: (d) => isGuestSession() ? guestApi.createTask(d) : request('/tasks', { method: 'POST', body: d }),
+  updateTask: (id, d) => isGuestSession() ? guestApi.updateTask(id, d) : request(`/tasks/${id}`, { method: 'PATCH', body: d }),
+  cycleTask: (id) => isGuestSession() ? guestApi.cycleTask(id) : request(`/tasks/${id}/cycle`, { method: 'POST' }),
+  deleteTask: (id) => isGuestSession() ? guestApi.deleteTask(id) : request(`/tasks/${id}`, { method: 'DELETE' }),
 
-  timetable: () => request('/timetable'),
-  createSlot: (d) => request('/timetable', { method: 'POST', body: d }),
-  updateSlot: (id, d) => request(`/timetable/${id}`, { method: 'PATCH', body: d }),
-  deleteSlot: (id) => request(`/timetable/${id}`, { method: 'DELETE' }),
+  timetable: () => isGuestSession() ? guestApi.timetable() : request('/timetable'),
+  createSlot: (d) => isGuestSession() ? guestApi.createSlot(d) : request('/timetable', { method: 'POST', body: d }),
+  updateSlot: (id, d) => isGuestSession() ? guestApi.updateSlot(id, d) : request(`/timetable/${id}`, { method: 'PATCH', body: d }),
+  deleteSlot: (id) => isGuestSession() ? guestApi.deleteSlot(id) : request(`/timetable/${id}`, { method: 'DELETE' }),
 
-  lessons: (q) => request('/lessons', { query: q }),
-  createLesson: (d) => request('/lessons', { method: 'POST', body: d }),
-  deleteLesson: (id) => request(`/lessons/${id}`, { method: 'DELETE' }),
+  lessons: (q) => isGuestSession() ? guestApi.lessons(q) : request('/lessons', { query: q }),
+  createLesson: (d) => isGuestSession() ? guestApi.createLesson(d) : request('/lessons', { method: 'POST', body: d }),
+  deleteLesson: (id) => isGuestSession() ? guestApi.deleteLesson(id) : request(`/lessons/${id}`, { method: 'DELETE' }),
 
-  goal: (day) => request('/goals', { query: { day } }),
-  saveGoal: (d) => request('/goals', { method: 'PUT', body: d }),
+  goal: (day) => isGuestSession() ? guestApi.goal(day) : request('/goals', { query: { day } }),
+  saveGoal: (d) => isGuestSession() ? guestApi.saveGoal(d) : request('/goals', { method: 'PUT', body: d }),
 
-  reminders: () => request('/reminders'),
-  dueReminders: () => request('/reminders/due'),
-  createReminder: (d) => request('/reminders', { method: 'POST', body: d }),
-  ackReminder: (id) => request(`/reminders/${id}/ack`, { method: 'POST' }),
-  deleteReminder: (id) => request(`/reminders/${id}`, { method: 'DELETE' }),
+  reminders: () => isGuestSession() ? guestApi.reminders() : request('/reminders'),
+  dueReminders: () => isGuestSession() ? guestApi.dueReminders() : request('/reminders/due'),
+  createReminder: (d) => isGuestSession() ? guestApi.createReminder(d) : request('/reminders', { method: 'POST', body: d }),
+  ackReminder: (id) => isGuestSession() ? guestApi.ackReminder(id) : request(`/reminders/${id}/ack`, { method: 'POST' }),
+  deleteReminder: (id) => isGuestSession() ? guestApi.deleteReminder(id) : request(`/reminders/${id}`, { method: 'DELETE' }),
 
-  overview: (weeks) => request('/stats/overview', { query: { weeks } }),
+  overview: (weeks) => isGuestSession() ? guestApi.overview(weeks) : request('/stats/overview', { query: { weeks } }),
 };

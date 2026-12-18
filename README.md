@@ -17,6 +17,7 @@ with clash detection, daily study goals, a completed-lesson log, reminders and p
 | Progress tracking | Minutes/day bar chart, per-subject weekly progress vs target, task completion rate, **study streak** |
 | Reminders | Stored with a due time; the client polls `/reminders/due` every 60 s and raises a toast + Web Notification |
 | Completed lessons | Topic, duration, confidence (1–5) and notes — the single source of truth for every progress number |
+| Guest access | Try the planner without an account; guest changes are saved in that browser only |
 
 ## Requirements
 
@@ -33,6 +34,8 @@ npm start
 ```
 
 Open <http://localhost:4002>.
+
+On the hosted GitHub Pages site, **Continue as guest** opens a private, browser-local planner. Guest data is stored in that browser profile and is not synced or backed up. Account sign-in and registration require the Node.js API and MongoDB server.
 
 ### Environment variables
 

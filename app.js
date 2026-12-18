@@ -31,6 +31,17 @@ function renderAuthMode() {
 
 $('#auth-switch').addEventListener('click', () => { authMode = authMode === 'login' ? 'register' : 'login'; renderAuthMode(); });
 
+$('#guest-signin').addEventListener('click', async () => {
+  try {
+    api.enterGuest();
+    const { user } = await api.me();
+    state.user = user;
+    await startApp();
+  } catch (err) {
+    showBanner($('#auth-error'), escapeHtml(err.message));
+  }
+});
+
 authForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   clearErrors(authForm);
